@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Правда</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .card {
+            background: white;
+            padding: 50px 40px;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.25);
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: #1a1a1a;
+            margin-bottom: 35px;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        button:active {
+            transform: translateY(-1px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 25px;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .grid-item {
+            aspect-ratio: 1;
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            color: #4b5563;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            font-weight: 500;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .grid-item:hover {
+            border-color: #667eea;
+            transform: scale(1.08) rotate(1deg);
+            background: #f3f4f6;
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.2);
+        }
+
+        .grid-item:active {
+            transform: scale(0.95);
+        }
+
+        #fail-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #dc2626;
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            text-align: center;
+            padding: 20px;
+            animation: none;
+        }
+
+        #fail-screen.active {
+            display: flex;
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        #fail-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 800;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .countdown-text {
+            font-size: 1.3rem;
+            opacity: 0.9;
+        }
+
+        .countdown-number {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-top: 10px;
+            display: block;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 480px) {
+            .card {
+                padding: 35px 25px;
+                border-radius: 20px;
+            }
+            
+            h1 {
+                font-size: 1.25rem;
+                margin-bottom: 25px;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 0.95rem;
+                width: 100%;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .grid {
+                gap: 8px;
+            }
+            
+            .grid-item {
+                font-size: 0.8rem;
+                border-radius: 12px;
+            }
+            
+            #fail-screen h2 {
+                font-size: 1.8rem;
+            }
+            
+            .countdown-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Экран 1 -->
+        <div id="screen-1" class="screen active">
+            <div class="card">
+                <h1>Эта страница показывает правду.<br>Готовы ли вы её узнать?</h1>
+                <div class="buttons">
+                    <button class="btn-primary" onclick="goToVerify()">Да</button>
+                    <button class="btn-secondary" onclick="showDontCare()">Нет</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Экран "Мне пофик" -->
+        <div id="screen-dontcare" class="screen">
+            <div class="card">
+                <h1>Мне пофик.</h1>
+                <button class="btn-primary" onclick="goToVerify()">Далее</button>
+            </div>
+        </div>
+
+        <!-- Экран проверки -->
+        <div id="screen-verify" class="screen">
+            <div class="card">
+                <h1>Докажите, что вы не Ангелова.<br>Выберите все картинки с тем, как себя надо вести.</h1>
+                <div class="grid" id="grid"></div>
+            </div>
+        </div>
+
+        <!-- Финальный экран -->
+        <div id="screen-success" class="screen">
+            <div class="card">
+                <h1>Ты добрая.<br>Мне пофик, что ты там думаешь.<br>Я видел собственными глазами.<br>Я не буду доказывать аксиомы.</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Красный экран провала -->
+    <div id="fail-screen">
+        <h2>ПОПАЛАСЬ СУЧКА</h2>
+        <div class="countdown-text">Самоуничтожение компьютера через <span id="timer" class="countdown-number">10</span>…</div>
+    </div>
+
+    <script>
+        let correctIndex;
+        let countdownInterval;
+
+        function hideAllScreens() {
+            document.querySelectorAll('.screen').forEach(s => {
+                s.classList.remove('active');
+            });
+        }
+
+        function showScreen(id) {
+            hideAllScreens();
+            setTimeout(() => {
+                document.getElementById(id).classList.add('active');
+            }, 50);
+        }
+
+        function showDontCare() {
+            showScreen('screen-dontcare');
+        }
+
+        function goToVerify() {
+            showScreen('screen-verify');
+            initGrid();
+        }
+
+        function initGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            
+            // Случайная позиция для правильного ответа (0-8)
+            correctIndex = Math.floor(Math.random() * 9);
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'grid-item';
+                
+                if (i === correctIndex) {
+                    cell.textContent = 'Нормально';
+                    cell.dataset.type = 'correct';
+                } else {
+                    cell.textContent = 'Как дура';
+                    cell.dataset.type = 'wrong';
+                }
+                
+                cell.onclick = function() {
+                    handleCellClick(this.dataset.type);
+                };
+                
+                grid.appendChild(cell);
+            }
+        }
+
+        function handleCellClick(type) {
+            if (type === 'wrong') {
+                showFailScreen();
+            } else {
+                showScreen('screen-success');
+            }
+        }
+
+        function showFailScreen() {
+            const failScreen = document.getElementById('fail-screen');
+            failScreen.classList.add('active');
+            
+            let count = 10;
+            const timerEl = document.getElementById('timer');
+            timerEl.textContent = count;
+            
+            if (countdownInterval) clearInterval(countdownInterval);
+            
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    timerEl.textContent = count;
+                } else if (count === 0) {
+                    timerEl.textContent = '0';
+                    timerEl.style.color = '#ff0000';
+                    timerEl.style.textShadow = '0 0 20px #ff0000';
+                } else {
+                    // Таймер продолжает идти в минус для эффекта
+                    timerEl.textContent = count;
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
